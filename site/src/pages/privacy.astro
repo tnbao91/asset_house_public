@@ -15,11 +15,15 @@ import { ISSUES } from '../config';
     <div class="prose">
       <h2>The app</h2>
       <ul>
-        <li><strong>Your work stays local.</strong> Projects, canvases, images and their lineage are stored in a database on your computer. We have no server that receives them.</li>
-        <li><strong>Generation goes to the provider you choose.</strong> When you generate an image, Asset House sends your prompt and reference images to that provider (for example through a CLI you signed in to, or an API key you added). The provider’s own terms and privacy policy apply to that data. Local models never leave your machine.</li>
-        <li><strong>API keys stay on your machine.</strong> Keys you save are kept by the local Asset House service and are not sent to us.</li>
-        <li><strong>No analytics or tracking.</strong> The app does not include analytics or advertising trackers.</li>
-        <li><strong>Update checks.</strong> Future versions will check for updates by downloading a small public file from this website. That request contains no personal information beyond what any web request carries, such as your IP address.</li>
+        <li><strong>Your work stays local.</strong> Projects, canvases, images and their lineage are stored in a database in the app’s data folder on your computer. We have no server that receives them.</li>
+        <li><strong>Generation goes to the provider you choose.</strong> When you generate, Asset House sends your prompt, the reference images or videos you selected with their canvas labels, and the generation settings to that provider, either through a CLI you signed in to or with an API key you added. Remove Background with a cloud model sends that image too. The provider’s own terms and privacy policy apply to that data.</li>
+        <li><strong>Prompt Enhance uses the OpenAI Codex CLI.</strong> Improving a prompt sends the prompt text to OpenAI through your Codex sign-in, whichever model you generate with.</li>
+        <li><strong>CLIs keep their own copies.</strong> Provider CLIs such as Codex and Antigravity may store requests and results on your computer under their own policies.</li>
+        <li><strong>Local models run on your computer.</strong> Local generation, background removal and upscaling do not send your images or prompts anywhere. Downloading a model or tool the first time fetches it from Hugging Face, GitHub or PyPI; those downloads contain none of your data.</li>
+        <li><strong>API keys stay on your machine.</strong> Keys you save are kept unencrypted in a settings file in the app’s data folder and are sent only to their own provider, never to us.</li>
+        <li><strong>Agent CLI is off until you turn it on.</strong> When you connect an AI agent such as Claude Code, it can read your canvases and take screenshots of them, and what it reads goes to that agent’s provider under its terms.</li>
+        <li><strong>No analytics or tracking.</strong> The app does not include analytics, crash reporting or advertising trackers.</li>
+        <li><strong>Update checks.</strong> The current version does not check for updates. Future versions will download a small public file from this website to do so. That request contains no personal information beyond what any web request carries, such as your IP address.</li>
       </ul>
 
       <h2>This website</h2>

@@ -20,6 +20,19 @@ npm run build    # output in site/dist
 - `site/public/latest.json` is the update feed. Download buttons read from it; they show "Coming soon" while `version` is `null`.
 - `CHANGELOG.md` at the repository root is rendered at `/changelog/`.
 
+## Publishing a release
+
+1. In the app repository, tag the release on `main` and run its **Release** workflow with `create_draft`. It builds the installers and `SHA256SUMS.txt` into a draft release.
+2. Write the user-facing release notes in a Markdown file.
+3. From `main` in this repository, with a clean working tree:
+
+```sh
+scripts/publish-release.sh v0.4.0 --notes notes.md --dry-run   # download, verify and preview
+scripts/publish-release.sh v0.4.0 --notes notes.md             # publish
+```
+
+The script verifies every installer against `SHA256SUMS.txt`, writes `site/public/latest.json`, replaces the `## Unreleased` section of `CHANGELOG.md` with the new release, builds the site, creates the public GitHub release with the installers, then commits and pushes so the site redeploys. Pass `--min-supported X.Y.Z` to raise the oldest version the app should accept, or `--from-dir <folder>` to use local files instead of the draft. See `scripts/publish-release.sh --help`.
+
 ## Demo media
 
 Home page clips use `<Media name="...">` and show a labelled placeholder until the files exist in `site/public/media/`.

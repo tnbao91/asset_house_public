@@ -84,7 +84,7 @@ const faqs = [
   },
   {
     q: 'Where are my files stored?',
-    a: 'On your computer. When you generate, the prompt and reference images go to the provider you chose, under that provider’s terms. API keys stay on your machine.',
+    a: 'On your computer. When you generate with a cloud model, the prompt and references go to the provider you chose, under that provider’s terms. Local models keep everything on your machine, and API keys stay there too. See the Privacy page for details.',
   },
   {
     q: 'What about 3D and video?',
@@ -569,7 +569,13 @@ const faqs = [
             </li>
             <li><Icon name="check" size={18} />Queue generations and run canvas and editor actions from the terminal</li>
             <li><Icon name="check" size={18} />Scoped, revocable access you switch on per app</li>
-            <li><Icon name="check" size={18} />One-time payment, lifetime updates</li>
+            {
+              PRO.available ? (
+                <li><Icon name="check" size={18} />One-time payment, lifetime updates</li>
+              ) : (
+                <li><Icon name="check" size={18} />Pricing announced when Pro launches</li>
+              )
+            }
           </ul>
           {
             PRO.available ? (
