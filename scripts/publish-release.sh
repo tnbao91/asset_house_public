@@ -200,7 +200,7 @@ say "Creating the $tag release in $PUBLIC_REPO"
   cat "$notes"
   printf '\n---\n\n'
   printf 'Download the installer for your system below, or from %s/download/.\n' "$SITE_URL"
-  printf 'The macOS and Windows installers are not signed yet. See %s/download/#install for how to open them, and check files against `%s`.\n' "$SITE_URL" "$CHECKSUMS"
+  printf 'The macOS installer is ad-hoc signed but not notarized, and the Windows installer is not signed. See %s/download/#install for how to open them, and check files against `%s`.\n' "$SITE_URL" "$CHECKSUMS"
 } > "$work/release-notes.md"
 files=()
 for name in "${names[@]}" "$CHECKSUMS"; do files+=("$assets/$name"); done
