@@ -1,0 +1,429 @@
+---
+/**
+ * Animated hero: a terminal where a local AI agent works, next to the canvas it is driving.
+ * The canvas is the real screenshot; each region (reference, sheet, links, sprites) is
+ * revealed in sync with the agent's steps. Loops. Reduced motion shows the finished state.
+ */
+import { url } from '../config';
+
+const shot = url('/images/canvas-lineage.webp');
+
+// Regions of canvas-lineage.webp (1440×900) as clip-path insets: top right bottom left (%).
+const regions = {
+  ref: '36.5% 79% 49% 12.6%',
+  link1: '40.5% 64.3% 54.5% 20.6%',
+  sheet: '28.2% 48.3% 43.4% 35.3%',
+  links2: '23.5% 20.6% 26% 51.2%',
+  sprites: '18.8% 12.7% 21.4% 79.1%',
+};
+
+const request =
+  'Turn @img_1 into a 2×2 potion sprite sheet, split it into sprites, arrange the canvas and export a ZIP.';
+
+const steps = [
+  { cmd: 'canvas.context', note: '1 reference', cost: 'local', ai: false },
+  { cmd: 'generation.submit', note: 'sheet ready', cost: 'AI · 1 call', ai: true },
+  { cmd: 'split by grid 2×2', note: '4 sprites', cost: 'local · free', ai: false },
+  { cmd: 'assets.export', note: 'potions.zip', cost: 'local · free', ai: false },
+];
+---
+
+<div class="agent-demo" data-agent-demo data-step="0">
+  <div class="canvas-win">
+    <div class="win-bar" aria-hidden="true">
+      <span></span><span></span><span></span>
+      <em>Asset House · Potion_Icons</em>
+      <b class="live"><i></i>Agent connected</b>
+    </div>
+    <div class="canvas" role="img" aria-label="The Asset House canvas filling in as the agent works: a reference image, a generated 2×2 potion sprite sheet, and four sprites cut from it, all linked.">
+      <img class="ghost" src={shot} alt="" width="1440" height="900" loading="eager" />
+      {
+        Object.entries(regions).map(([name, inset]) => (
+          <img class={`layer l-${name}`} src={shot} alt="" style={`clip-path: inset(${inset})`} width="1440" height="900" />
+        ))
+      }
+      <span class="pulse p-ref" aria-hidden="true"></span>
+      <span class="pulse p-sheet" aria-hidden="true"></span>
+      <div class="toast" aria-hidden="true">✓ Exported <strong>potions.zip</strong> · 4 sprites</div>
+    </div>
+  </div>
+
+  <div class="term" aria-label="Terminal: you ask your AI agent to build a sprite pack in Asset House">
+    <div class="term-bar" aria-hidden="true">
+      <span></span><span></span><span></span>
+      <em>claude — ~/game</em>
+    </div>
+    <div class="term-body">
+      <p class="line you">
+        <span class="who">you ›</span>
+        <span class="typed" data-text={request}>{request}</span><span class="caret" aria-hidden="true"></span>
+      </p>
+      <ol class="runs">
+        {
+          steps.map((s) => (
+            <li>
+              <span class="who">agent ›</span>
+              <code>{s.cmd}</code>
+              <span class="spin" aria-hidden="true" />
+              <span class="ok">✓ {s.note}</span>
+              <span class:list={['cost', { ai: s.ai }]}>{s.cost}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="line done-line"><span class="who">agent ›</span> Done: 4 sprites, <strong>1 AI call</strong>. The rest ran locally.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  document.querySelectorAll<HTMLElement>('[data-agent-demo]').forEach((demo) => {
+    const typed = demo.querySelector<HTMLElement>('.typed')!;
+    const text = typed.dataset.text ?? '';
+    const runs = Array.from(demo.querySelectorAll<HTMLLIElement>('.runs li'));
+    const set = (step: number) => (demo.dataset.step = String(step));
+
+    if (reduce) {
+      set(6);
+      runs.forEach((r) => r.classList.add('ok'));
+      return;
+    }
+
+    let visible = true;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(demo);
+    const waitVisible = async () => {
+      while (!visible || document.hidden) await sleep(300);
+    };
+
+    const loop = async () => {
+      for (;;) {
+        await waitVisible();
+        set(0);
+        runs.forEach((r) => r.classList.remove('run', 'ok'));
+        typed.textContent = '';
+        demo.classList.add('typing');
+        await sleep(700);
+        for (let i = 1; i <= text.length; i++) {
+          typed.textContent = text.slice(0, i);
+          await sleep(text[i - 1] === ' ' ? 34 : 22);
+        }
+        demo.classList.remove('typing');
+        await sleep(500);
+        for (let i = 0; i < runs.length; i++) {
+          runs[i].classList.add('run');
+          set(i + 1);
+          await sleep(i === 1 ? 1700 : 1100);
+          runs[i].classList.replace('run', 'ok');
+        }
+        set(6);
+        await sleep(4200);
+      }
+    };
+    loop();
+  });
+</script>
+
+<style>
+  .agent-demo {
+    position: relative;
+    padding-bottom: 170px;
+  }
+
+  /* Canvas window */
+  .canvas-win {
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #141716;
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(166, 217, 184, 0.06);
+  }
+  .win-bar,
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-raised);
+  }
+  .win-bar span,
+  .term-bar span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .win-bar em,
+  .term-bar em {
+    font-style: normal;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    margin-left: 8px;
+  }
+  .live {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .live i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(166, 217, 184, 0.6);
+    animation: live 1.8s infinite;
+  }
+  @keyframes live {
+    70% {
+      box-shadow: 0 0 0 7px rgba(166, 217, 184, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(166, 217, 184, 0);
+    }
+  }
+  .canvas {
+    position: relative;
+    aspect-ratio: 1440 / 900;
+  }
+  .canvas img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .ghost {
+    opacity: 0.16;
+    filter: grayscale(0.6);
+  }
+  .layer {
+    opacity: 0;
+    transform: scale(0.97);
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s ease;
+  }
+  .l-link1,
+  .l-links2 {
+    transform: none;
+    transition: opacity 0.9s ease;
+  }
+  /* Reveal by step: 1 ref · 2 sheet+link · 3 sprites+links · 4+ done */
+  [data-step='1'] .l-ref,
+  [data-step='2'] :is(.l-ref, .l-link1, .l-sheet),
+  [data-step='3'] :is(.l-ref, .l-link1, .l-sheet, .l-links2, .l-sprites),
+  [data-step='4'] .layer,
+  [data-step='5'] .layer,
+  [data-step='6'] .layer {
+    opacity: 1;
+    transform: none;
+  }
+  .pulse {
+    position: absolute;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .p-ref {
+    left: 12.6%;
+    top: 36.5%;
+    width: 8.3%;
+    height: 14.5%;
+  }
+  .p-sheet {
+    left: 35.3%;
+    top: 28.2%;
+    width: 16.4%;
+    height: 28.4%;
+  }
+  [data-step='1'] .p-ref,
+  [data-step='2'] .p-sheet {
+    animation: pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 0.15;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+  .toast {
+    position: absolute;
+    right: 3%;
+    top: 5%;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.4s ease,
+      transform 0.4s ease;
+  }
+  [data-step='4'] .toast,
+  [data-step='5'] .toast,
+  [data-step='6'] .toast {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Terminal */
+  .term {
+    position: absolute;
+    left: -28px;
+    bottom: 0;
+    width: min(600px, 80%);
+    border: 1px solid rgba(166, 217, 184, 0.35);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(12, 15, 14, 0.96);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+  .term-body {
+    padding: 14px 16px 16px;
+    height: 232px;
+    overflow: hidden;
+  }
+  .line {
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+  .who {
+    color: var(--accent);
+    margin-right: 6px;
+  }
+  .you .who {
+    color: #e9c46a;
+  }
+  .caret {
+    display: inline-block;
+    width: 7px;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: -2px;
+    background: var(--text);
+    opacity: 0;
+  }
+  .typing .caret {
+    opacity: 1;
+    animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .runs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .runs li {
+    display: flex;
+    white-space: nowrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+  .runs li.run,
+  .runs li.ok {
+    opacity: 1;
+    transform: none;
+  }
+  .runs .who {
+    margin-right: 0;
+  }
+  .runs code {
+    color: var(--text);
+  }
+  .spin,
+  .ok {
+    display: none;
+  }
+  .runs li.run .spin {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .runs li.ok .ok {
+    display: inline;
+    color: var(--accent);
+    margin-left: auto;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .cost {
+    display: none;
+    flex: none;
+    width: 86px;
+    text-align: center;
+    font-size: 0.68rem;
+    padding: 1px 0;
+    border-radius: 4px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+  }
+  .cost.ai {
+    color: #e9c46a;
+    background: rgba(233, 196, 106, 0.12);
+  }
+  .runs li.ok .cost {
+    display: inline-block;
+  }
+  .runs li.ok .ok {
+    margin-left: auto;
+  }
+  .done-line strong {
+    color: #e9c46a;
+  }
+  .done-line {
+    margin: 8px 0 0;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  [data-step='6'] .done-line {
+    opacity: 1;
+  }
+
+  @media (max-width: 960px) {
+    .agent-demo {
+      padding-bottom: 0;
+    }
+    .term {
+      position: relative;
+      left: auto;
+      width: 100%;
+      margin-top: -24px;
+    }
+  }
+</style>

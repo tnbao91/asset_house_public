@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in Asset House does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Issues are **public**: do not include API keys, license keys, personal data or private images.
+  - type: input
+    id: version
+    attributes:
+      label: Asset House version
+      placeholder: e.g. 0.4.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS (Apple Silicon)
+        - Windows (x64)
+        - Linux (x64)
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: OS version
+      placeholder: e.g. macOS 15.2, Windows 11 24H2, Ubuntu 24.04
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a canvas
+        2. Select an image and choose Split By Grid
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model or tool involved (if any)
+      placeholder: e.g. GPT Image 2 (CLI), Remove Background, Edit Image
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or error messages
+      description: Paste error text or drag screenshots here. Remove anything private first.

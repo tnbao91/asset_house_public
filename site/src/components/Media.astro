@@ -1,0 +1,128 @@
+---
+/**
+ * A looping demo clip. Drop encoded files into site/public/media/:
+ *   <name>.mp4 (required), <name>.webm (optional), <name>.webp (poster, optional)
+ * Use scripts/encode-media.sh to produce them from a screen recording.
+ * Until the clip exists, shows `fallback` (an image path) or a labelled placeholder.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { url } from '../config';
+
+interface Props {
+  name: string;
+  label: string; // short description: used as alt text and placeholder title
+  hint?: string; // what the clip should show (placeholder only)
+  aspect?: string; // CSS aspect-ratio, e.g. '16 / 10'
+  fallback?: string; // image under public/, e.g. '/images/canvas-lineage.webp'
+  frame?: boolean; // draw a window frame around it
+  eager?: boolean;
+}
+
+const { name, label, hint, aspect = '16 / 10', fallback, frame = true, eager = false } = Astro.props;
+const dir = path.join(process.cwd(), 'public', 'media');
+const has = (ext: string) => fs.existsSync(path.join(dir, `${name}.${ext}`));
+const mp4 = has('mp4');
+const webm = has('webm');
+const poster = has('webp') ? url(`/media/${name}.webp`) : fallback ? url(fallback) : undefined;
+---
+
+<div class:list={['media', { framed: frame }]}>
+  {frame && <div class="media-bar" aria-hidden="true"><span></span><span></span><span></span></div>}
+  <div class="media-body" style={`aspect-ratio: ${aspect}`}>
+    {
+      mp4 ? (
+        <video
+          class="demo"
+          muted
+          loop
+          playsinline
+          preload={eager ? 'auto' : 'none'}
+          poster={poster}
+          aria-label={label}
+          data-autoplay
+        >
+          {webm && <source src={url(`/media/${name}.webm`)} type="video/webm" />}
+          <source src={url(`/media/${name}.mp4`)} type="video/mp4" />
+        </video>
+      ) : fallback ? (
+        <img src={url(fallback)} alt={label} loading={eager ? 'eager' : 'lazy'} />
+      ) : (
+        <div class="placeholder dots">
+          <span class="ph-tag">Clip: {name}</span>
+          <strong>{label}</strong>
+          {hint && <span class="ph-hint">{hint}</span>}
+        </div>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .media {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #141716;
+  }
+  .media.framed {
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(166, 217, 184, 0.05);
+  }
+  .media-bar {
+    display: flex;
+    gap: 7px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-raised);
+  }
+  .media-bar span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .media-body {
+    position: relative;
+    width: 100%;
+  }
+  .media-body video,
+  .media-body img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted);
+    border: 1px dashed var(--border-strong);
+    border-radius: 0 0 14px 14px;
+  }
+  .ph-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .placeholder strong {
+    color: var(--text);
+    font-size: 1rem;
+  }
+  .ph-hint {
+    font-size: 0.85rem;
+    max-width: 440px;
+  }
+</style>

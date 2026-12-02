@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content } from '../../../CHANGELOG.md';
+import { RELEASE } from '../release';
+---
+
+<Base title="Changelog" description="What's new in each version of Asset House.">
+  <section class="page-head dots">
+    <div class="container">
+      <span class="eyebrow">Changelog</span>
+      <h1>What’s new</h1>
+      <p class="lead">Every release of Asset House, newest first.</p>
+    </div>
+  </section>
+  <section class="container section-tight">
+    <div class="prose changelog">
+      <Content />
+    </div>
+    <p class="muted rel"><a href={RELEASE.releasesUrl}>Download any version from GitHub Releases</a></p>
+  </section>
+</Base>
+
+<style>
+  /* The file's own "# Changelog" title duplicates the page heading. */
+  .changelog :global(h1) {
+    display: none;
+  }
+  .changelog :global(h2) {
+    margin-top: 0;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 80px;
+  }
+  .changelog :global(h2:first-of-type) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .rel {
+    margin-top: 48px;
+  }
+</style>

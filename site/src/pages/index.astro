@@ -1,0 +1,1309 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Media from '../components/Media.astro';
+import Compare from '../components/Compare.astro';
+import AgentDemo from '../components/AgentDemo.astro';
+import { url, PRO, ISSUES } from '../config';
+import { RELEASE } from '../release';
+import { CLI_MODELS, API_MODELS, LOCAL_MODELS, VIDEO_MODELS, AGENTS, IMAGE_MODEL_COUNT } from '../data/models';
+
+const usps = [
+  { icon: 'terminal', title: 'Agent CLI does it all', body: 'Describe the result. Your AI agent generates, edits, organizes and exports for you.', href: 'agent' },
+  { icon: 'layers', title: 'Any AI, your choice', body: 'API keys, local models or the personal subscription you already pay for.', href: 'models' },
+  { icon: 'sparkles', title: 'Save on AI costs', body: 'Cutting, cleanup and edits run on built-in tools, not paid AI calls.', href: 'savings' },
+  { icon: 'lineage', title: 'Lean, visual projects', body: 'Projects, canvases and lineage keep every asset tidy and traceable.', href: 'organize' },
+  { icon: 'edit', title: 'A mini Photoshop inside', body: 'Brush, lasso, layers, text, crop and cutouts. Nothing to learn first.', href: 'editing' },
+] as const;
+
+const useCases = [
+  {
+    id: 'game',
+    icon: 'game',
+    tab: 'Game',
+    title: 'Characters, sprites, icons and UI, consistent across the whole pack',
+    body: 'Start from one reference and grow a full asset pack: character variants, sprite sheets cut into clean sprites, item icons and UI pieces, all traceable to the original.',
+    points: ['Sprite sheets → individual sprites', 'Variants that keep your art style', 'Transparent PNGs ready for your engine'],
+    clip: { name: 'usecase-game', label: 'Building a game asset pack', hint: 'Character → 8 variants → split into sprites → UI icons → export' },
+  },
+  {
+    id: 'marketing',
+    icon: 'megaphone',
+    tab: 'Marketing',
+    title: 'Ad creatives and A/B variants in minutes',
+    body: 'Place one product shot into many scenes and moods while keeping your brand look, resize for every channel, and export the whole campaign. Each version stays linked to the original shot.',
+    points: ['One template → many on-brand variants', 'Feed, story and banner sizes', 'Export a whole campaign as a ZIP'],
+    clip: { name: 'usecase-marketing', label: 'Producing a campaign', hint: 'Product shot → 6 scene × mood variants → resize per channel → export' },
+  },
+];
+
+const moreUses = [
+  { icon: 'cart', label: 'E-commerce product shots' },
+  { icon: 'layers', label: 'App and web graphics' },
+  { icon: 'social', label: 'Social media content' },
+  { icon: 'book', label: 'Education and presentations' },
+] as const;
+
+const tools = [
+  { name: 'Split Objects', desc: 'Detect and cut separate objects by alpha' },
+  { name: 'Split By Grid', desc: 'Slice sprite sheets into cells' },
+  { name: 'Trim Transparency', desc: 'Crop empty edges, keep soft pixels' },
+  { name: 'Resize', desc: 'Lanczos, pixel-perfect Nearest or local AI upscale' },
+  { name: 'Compress', desc: 'PNG palette, lossless PNG or WebP' },
+  { name: 'Remove Background', desc: 'Local cutouts with BiRefNet Lite or U²-Net' },
+];
+
+const faqs = [
+  {
+    q: 'Is Asset House free?',
+    a: 'Yes. The free version includes the canvas, image generation, editing, background removal and export. Pro adds Agent CLI automation and is coming later.',
+  },
+  {
+    q: 'Who is it for?',
+    a: 'Anyone who makes visual assets: game developers and artists, marketing and content teams, e-commerce sellers, app designers and educators.',
+  },
+  {
+    q: 'Do I need to know Photoshop or how to draw?',
+    a: 'No. Describe what you want and the AI does the pixel work. The built-in editor is there when you want precise control, but nothing has to be learned first.',
+  },
+  {
+    q: 'Can it keep my art style consistent?',
+    a: 'Yes, that is what references are for. Generate from your own art, combine several references in one request, and reuse saved prompts and settings, so new assets match the ones you already have. How closely each result follows depends on the model you choose.',
+  },
+  {
+    q: 'Which AI models can I use?',
+    a: 'Image models from OpenAI (GPT Image), Google (Nano Banana), Black Forest Labs (FLUX) and BytePlus (Seedream) with your own API keys; GPT Image 2 and Nano Banana 2 through the Codex and Antigravity CLIs on plans you already have; and local FLUX models on Apple Silicon. Seedance and MiniMax video models are coming with video support.',
+  },
+  {
+    q: 'Will it use up my AI credits?',
+    a: 'Only for creating images. Slicing, trimming, cropping, resizing, compressing and editing run on your computer, and background removal uses a local model, so none of those use credits. A common trick: generate one sprite sheet, then cut it into many sprites for free.',
+  },
+  {
+    q: 'Do I need an account or API key?',
+    a: 'No account is needed. To generate, sign in to a supported CLI you already use, add your own API key, or download a local model. The canvas and editor work without any model.',
+  },
+  {
+    q: 'Where are my files stored?',
+    a: 'On your computer. When you generate, the prompt and reference images go to the provider you chose, under that provider’s terms. API keys stay on your machine.',
+  },
+  {
+    q: 'What about 3D and video?',
+    a: 'Both are in development. Request them on GitHub to tell us what you need first.',
+  },
+  {
+    q: 'Why does my computer warn me when I open it?',
+    a: 'The installers are not yet signed with paid Apple and Microsoft certificates, so macOS and Windows ask you to confirm the first time. The download page shows how.',
+  },
+];
+---
+
+<Base>
+  <!-- Hero -->
+  <section class="hero dots">
+    <div class="container hero-inner">
+      <div class="hero-copy" data-reveal>
+        <a class="new-pill" href="#agent">
+          <span class="new">New</span> Agent CLI: your AI agent drives the canvas <Icon name="arrow" size={15} />
+        </a>
+        <h1>Describe it. Your AI agent builds the&nbsp;assets.</h1>
+        <p class="lead">
+          Asset House is the AI asset studio for games, marketing and every creative team. Generate, edit and organize 2D assets
+          on one canvas, <strong class="hl">in one consistent art style</strong>, by hand or hands-free with Claude Code, Codex CLI and other local agents.
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href={url('/download/')}>Download for free <Icon name="arrow" size={18} /></a>
+          <a class="btn btn-ghost" href="#agent"><Icon name="terminal" size={18} /> How Agent CLI works</a>
+        </div>
+        <ul class="props">
+          <li><Icon name="check" size={17} /><span><strong>Agent CLI</strong>: your AI agent does the whole job</span></li>
+          <li><Icon name="check" size={17} /><span><strong>Any AI</strong>: API, local or your own subscription</span></li>
+          <li><Icon name="check" size={17} /><span><strong>Lower AI costs</strong>: edits run on tools, not AI calls</span></li>
+        </ul>
+        <div class="chips">
+          <span class="chip on">2D</span>
+          <span class="chip soon">3D · soon</span>
+          <span class="chip soon">Video · soon</span>
+          <span class="hero-note muted">
+            {RELEASE.released ? `v${RELEASE.version}` : 'First release soon'} · macOS, Windows, Linux
+          </span>
+        </div>
+      </div>
+      <div class="hero-visual" data-reveal data-delay="1">
+        <AgentDemo />
+      </div>
+    </div>
+  </section>
+
+  <!-- USPs -->
+  <section id="why" class="section-tight why">
+    <div class="container">
+      <ol class="usps">
+        {
+          usps.map((u, i) => (
+            <li data-reveal data-delay={String(i % 4)}>
+              <a href={`#${u.href}`} class="usp card-hover">
+                <span class="usp-top">
+                  <span class="icon-tile"><Icon name={u.icon} /></span>
+                  <span class="usp-n">0{i + 1}</span>
+                </span>
+                <strong>{u.title}</strong>
+                <span class="muted">{u.body}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Agent CLI -->
+  <section id="agent" class="section agent">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <span class="usp-num">01</span>
+        <span class="badge">Agent CLI · Pro</span>
+        <h2>Your AI agent does everything</h2>
+        <p class="lead">
+          Tell Claude Code, Codex CLI or another local agent what you need. It talks to Asset House directly: it generates, slices, cleans up, arranges and exports while you watch the canvas update live.
+        </p>
+      </div>
+
+      <div class="agents" data-reveal>
+        <span class="muted">Works with</span>
+        {AGENTS.map((a) => <span class="agent-chip">{a}</span>)}
+      </div>
+
+      <div class="prompt-demo" data-reveal>
+        <span class="prompt-label">You → your agent</span>
+        <p>
+          “Make 8 enemy slime variants from <code>@img_3</code> in our game’s art style: fire, ice, poison and shadow. Remove the backgrounds, arrange them in a grid and export a ZIP.”
+        </p>
+      </div>
+
+      <div data-reveal>
+        <Media
+          name="agent"
+          label="An AI agent in the terminal driving the Asset House canvas live"
+          hint="Split screen: terminal on the left, canvas on the right. One request → generate → cut out → arrange → export"
+          aspect="16 / 8"
+        />
+      </div>
+
+      <div class="grid grid-3 agent-points">
+        <div class="card" data-reveal>
+          <h3>Talk in plain language</h3>
+          <p class="muted">You describe the result. The agent plans the steps and runs them for you.</p>
+        </div>
+        <div class="card" data-reveal data-delay="1">
+          <h3>Works on your live canvas</h3>
+          <p class="muted">Watch every step happen, and undo anything you do not like.</p>
+        </div>
+        <div class="card" data-reveal data-delay="2">
+          <h3>Safe by design</h3>
+          <p class="muted">Off by default. Switch it on per app, and revoke access with one toggle.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pillar 2: any model -->
+  <section id="models" class="section band">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <span class="usp-num">02</span>
+        <span class="eyebrow">Any AI, your choice</span>
+        <h2>API, local or your own subscription. You choose.</h2>
+        <p class="lead">Use the personal plan you already pay for through its CLI, plug in your own API keys, or run models locally. Mix them freely and switch per generation. No new subscription, no lock-in.</p>
+        <p class="stat"><strong>{IMAGE_MODEL_COUNT}</strong> image models · <strong>3</strong> ways to run them · switch any time</p>
+      </div>
+      <div class="grid grid-2 modes">
+        <div class="card mode card-hover" data-reveal>
+          <div class="mode-head">
+            <span class="icon-tile"><Icon name="terminal" /></span>
+            <div>
+              <h3>Your subscription (CLI)</h3>
+              <p class="muted">Use the personal plan you already pay for. Sign in once in its CLI.</p>
+            </div>
+          </div>
+          {CLI_MODELS.map((g) => (
+            <div class="mgroup">
+              <span class="mprov">{g.provider}</span>
+              <div class="mchips">{g.models.map((m) => <span>{m}</span>)}</div>
+            </div>
+          ))}
+        </div>
+        <div class="card mode card-hover" data-reveal data-delay="1">
+          <div class="mode-head">
+            <span class="icon-tile"><Icon name="cpu" /></span>
+            <div>
+              <h3>Local models</h3>
+              <p class="muted">Private and offline. Download once, run on your own hardware, no per-use cost.</p>
+            </div>
+          </div>
+          {LOCAL_MODELS.map((g) => (
+            <div class="mgroup">
+              <span class="mprov">{g.provider}</span>
+              <div class="mchips">{g.models.map((m) => <span>{m}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="card mode api-card" data-reveal>
+        <div class="mode-head">
+          <span class="icon-tile"><Icon name="cloud" /></span>
+          <div>
+            <h3>API keys</h3>
+            <p class="muted">Add your own key and pay each provider only for what you use.</p>
+          </div>
+        </div>
+        <div class="api-grid">
+          {API_MODELS.map((g) => (
+            <div class="mgroup">
+              <span class="mprov">{g.provider}</span>
+              <div class="mchips">{g.models.map((m) => <span>{m}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="video-soon" data-reveal>
+        <span class="badge badge-muted">Video · coming soon</span>
+        <span class="muted">
+          {VIDEO_MODELS.map((g) => g.models.join(', ')).join(' · ')}
+        </span>
+      </div>
+      <div class="wide-media" data-reveal>
+        <Media name="models" label="Choosing between CLI, API and local models and comparing results" hint="Settings → API · CLI · Local → press M to switch model → two results side by side" aspect="16 / 8" />
+      </div>
+      <p class="muted fine-print">Model availability depends on each provider. Product names belong to their owners.</p>
+    </div>
+  </section>
+
+  <!-- Savings -->
+  <section id="savings" class="section savings">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <span class="usp-num">03</span>
+        <span class="eyebrow">Save on AI costs</span>
+        <h2>Edit with tools, not paid AI calls</h2>
+        <p class="lead">
+          Other tools call an AI model for every step. Asset House uses AI to create, then finishes the job with precise local tools
+          that cost nothing to run.
+        </p>
+      </div>
+      <div class="grid grid-2 vs">
+        <div class="card vs-card" data-reveal>
+          <span class="vs-label">AI for every step</span>
+          <ol>
+            <li><span class="dot ai"></span>Generate each sprite one by one</li>
+            <li><span class="dot ai"></span>Regenerate to fix the background</li>
+            <li><span class="dot ai"></span>Regenerate again for another size</li>
+          </ol>
+          <p class="vs-total">4 sprites ≈ <strong>8+ AI calls</strong></p>
+        </div>
+        <div class="card vs-card good" data-reveal data-delay="1">
+          <span class="vs-label">Asset House</span>
+          <ol>
+            <li><span class="dot ai"></span>Generate one sprite sheet with AI</li>
+            <li><span class="dot free"></span>Split, trim and remove backgrounds locally</li>
+            <li><span class="dot free"></span>Resize, compress and export locally</li>
+          </ol>
+          <p class="vs-total">4 sprites = <strong>1 AI call</strong></p>
+        </div>
+      </div>
+      <div class="free-tools" data-reveal>
+        <span class="free-head">Runs on your machine · no AI credits</span>
+        <div class="free-list">
+          {['Split By Grid', 'Split Objects', 'Trim Transparency', 'Crop', 'Resize', 'Compress', 'Remove Background*', 'Refine Edge*', 'AI Upscale*', 'Image Editor'].map((t) => <span>{t}</span>)}
+        </div>
+        <p class="muted fine-print">
+          *Uses a local AI model you download once; it runs on your computer with no per-use cost. The comparison is an illustrative example; real usage depends on your workflow and model.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pillar 1: generate & organize -->
+  <section id="organize" class="section band">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="usp-num">04</span>
+        <span class="eyebrow">Projects, canvases, lineage</span>
+        <h2>Lean, visual projects you never get lost in</h2>
+        <p class="lead">
+          Projects and canvases keep work tidy, and lineage links every output to its source, prompt and model. Hundreds of assets stay easy to see, find and reuse.
+        </p>
+      </div>
+
+      <div class="split style-row" data-reveal>
+        <div class="split-copy">
+          <span class="step-tag">Consistent art style</span>
+          <h3>Your style, on every asset</h3>
+          <p class="muted">
+            Generate from your own reference art, so new characters, items and ads match what you already have. Tag references with
+            <code>@img_1</code>, combine several in one request, and reload a saved prompt and its settings to make more in the same look.
+          </p>
+          <ul class="ticks">
+            <li><Icon name="check" size={18} />Your own art as the reference for every generation</li>
+            <li><Icon name="check" size={18} />Several references combined in one request</li>
+            <li><Icon name="check" size={18} />Prompts and settings saved on each asset to reuse</li>
+          </ul>
+        </div>
+        <Media name="style" label="New assets generated in the same art style as the reference" hint="One reference character → new characters, items and icons in the same style, side by side" />
+      </div>
+
+      <div class="split reverse" data-reveal>
+        <div class="split-copy">
+          <span class="step-tag">Prompt variants</span>
+          <h3>One template, dozens of results</h3>
+          <p class="muted">
+            Write <code>a &lt;color&gt; potion in a &lt;shape&gt; bottle</code>, fill in the lists, and Asset House generates every combination, up to 100 per request.
+          </p>
+        </div>
+        <Media name="variants" label="One prompt template generating a grid of 12 variants" hint="Type a template with two lists → Generate 12 images → grid fills in" />
+      </div>
+
+      <div class="split" data-reveal>
+        <div class="split-copy">
+          <span class="step-tag">Projects, canvases, lineage</span>
+          <h3>Find any asset. Know exactly how it was made.</h3>
+          <p class="muted">
+            Organize work into projects and canvases. Select an asset to light up its sources, reload its prompt with <kbd>L</kbd>, or back up everything, lineage included, to one ZIP.
+          </p>
+        </div>
+        <Media name="organize" label="Switching canvases and tracing an asset back to its source" hint="Sidebar with projects → switch canvas → Select Sources → press L to reload the prompt" />
+      </div>
+
+      <div class="split reverse" data-reveal>
+        <div class="split-copy">
+          <span class="step-tag">Compare and arrange</span>
+          <h3>Compare and tidy with one key</h3>
+          <p class="muted">
+            Press <kbd>V</kbd> to compare an output with its source. Press <kbd>A</kbd> to arrange the canvas as a flow, a comparison row, a grid or masonry.
+          </p>
+        </div>
+        <Media name="arrange" label="Comparing an output with its source and auto-arranging the canvas" hint="Press V to compare → press A: Flow → Compare → Grid" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Pillar 3: editing -->
+  <section id="editing" class="section">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="usp-num">05</span>
+        <span class="eyebrow">A mini Photoshop inside</span>
+        <h2>A mini Photoshop, plus an expert artist on call</h2>
+        <p class="lead">
+          Describe the change and let AI do the pixel work. When you want control, brush, lasso, text and layers are right there. Nothing to learn first.
+        </p>
+      </div>
+
+      <div class="split" data-reveal>
+        <div class="split-copy">
+          <span class="step-tag">Just describe it</span>
+          <h3>Edit with words</h3>
+          <p class="muted">
+            “Give <code>@img_1</code> a red cloak and a wooden staff.” The result appears next to the original, linked, ready to compare.
+          </p>
+        </div>
+        <Media name="describe" label="Editing a character by describing the change" hint="Select a character → type the change → result appears linked → press V to compare" />
+      </div>
+
+      <div class="split reverse" data-reveal>
+        <div class="split-copy">
+          <span class="step-tag">Background removal</span>
+          <h3>Clean cutouts, on your machine</h3>
+          <p class="muted">
+            Remove backgrounds locally with BiRefNet Lite or U²-Net, then perfect hair and soft edges with Refine Edge. Drag the slider to compare.
+          </p>
+        </div>
+        <Compare name="cutout" label="Background removal" hint="Add cutout-before.webp and cutout-after.webp (transparent PNG converted to WebP)" />
+      </div>
+
+      <div class="split" data-reveal>
+        <div class="split-copy">
+          <span class="step-tag">Full editor</span>
+          <h3>Brush · Lasso · Layers · Text · Crop</h3>
+          <p class="muted">
+            Paint, select, cut pixels into objects, move and rotate them, add text and shapes, then apply. The edit becomes a new asset linked to every source.
+          </p>
+        </div>
+        <Media name="editor" label="Quick tour of the built-in image editor" hint="Fast cuts: brush → lasso → cut to object → rotate → text → crop → apply" />
+      </div>
+
+      <p class="tools-head" data-reveal>Built-in tools · run locally, no AI credits</p>
+      <div class="grid grid-3 tools" data-reveal>
+        {
+          tools.map((t) => (
+            <div class="tool card-hover">
+              <strong>{t.name}</strong>
+              <span class="muted">{t.desc}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Use cases -->
+  <section id="use-cases" class="section band">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <span class="eyebrow">Use cases</span>
+        <h2>One studio for every kind of visual work</h2>
+        <p class="lead">Built for game and marketing teams, and flexible enough for any visual work you make.</p>
+      </div>
+
+      <div class="uc-tabs" role="tablist" aria-label="Use cases" data-reveal>
+        {
+          useCases.map((u, i) => (
+            <button role="tab" id={`uc-tab-${u.id}`} aria-controls={`uc-${u.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+              <Icon name={u.icon} size={18} /> {u.tab}
+            </button>
+          ))
+        }
+        <button role="tab" id="uc-tab-more" aria-controls="uc-more" aria-selected="false" tabindex="-1">
+          <Icon name="sparkles" size={18} /> More
+        </button>
+      </div>
+
+      {
+        useCases.map((u, i) => (
+          <div class="uc-panel split" role="tabpanel" id={`uc-${u.id}`} aria-labelledby={`uc-tab-${u.id}`} hidden={i !== 0}>
+            <div class="split-copy">
+              <h3>{u.title}</h3>
+              <p class="muted">{u.body}</p>
+              <ul class="ticks">
+                {u.points.map((p) => (
+                  <li>
+                    <Icon name="check" size={18} />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Media name={u.clip.name} label={u.clip.label} hint={u.clip.hint} />
+          </div>
+        ))
+      }
+      <div class="uc-panel" role="tabpanel" id="uc-more" aria-labelledby="uc-tab-more" hidden>
+        <div class="grid grid-4">
+          {
+            moreUses.map((m) => (
+              <div class="card more card-hover">
+                <span class="icon-tile">
+                  <Icon name={m.icon} />
+                </span>
+                <h3>{m.label}</h3>
+              </div>
+            ))
+          }
+        </div>
+        <p class="muted center more-note">Making something else? <a href={ISSUES.feedback}>Tell us about your workflow</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coming soon -->
+  <section class="section-tight soon-wrap">
+    <div class="container">
+      <div class="grid grid-2 soon">
+        <div class="card soon-card" data-reveal>
+          <span class="icon-tile"><Icon name="cube" /></span>
+          <div>
+            <h3>3D <span class="badge badge-muted">Coming soon</span></h3>
+            <p class="muted">Generate and manage 3D assets on the same canvas, with the same lineage.</p>
+            <a href={ISSUES.feature}>Request 3D features →</a>
+          </div>
+        </div>
+        <div class="card soon-card" data-reveal data-delay="1">
+          <span class="icon-tile"><Icon name="video" /></span>
+          <div>
+            <h3>Video <span class="badge badge-muted">Coming soon</span></h3>
+            <p class="muted">Generate and edit video clips on the same canvas, linked to their source frames.</p>
+            <a href={ISSUES.feature}>Request video features →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Free vs Pro -->
+  <section id="pro" class="section">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <span class="eyebrow">Free and Pro</span>
+        <h2>Start free. Automate with Pro.</h2>
+        <p class="lead">Everything you need to make assets is free. Pro lets your AI agent do the work.</p>
+      </div>
+      <div class="grid grid-2 plans">
+        <div class="card plan" data-reveal>
+          <div class="plan-head">
+            <h3>Free</h3>
+            <p class="price">$0</p>
+            <p class="muted">For everyone making assets.</p>
+          </div>
+          <ul class="ticks">
+            <li><Icon name="check" size={18} />Infinite canvas with projects and lineage</li>
+            <li><Icon name="check" size={18} />Image generation with CLI, API or local models</li>
+            <li><Icon name="check" size={18} />Prompt variants, up to 100 per request</li>
+            <li><Icon name="check" size={18} />Full image editor, split, trim, resize</li>
+            <li><Icon name="check" size={18} />Local background removal</li>
+            <li><Icon name="check" size={18} />Compression, PNG / WebP / ZIP export, backups</li>
+            <li class="off"><Icon name="minus" size={18} />Agent CLI</li>
+          </ul>
+          <a class="btn btn-ghost" href={url('/download/')}>Download free</a>
+        </div>
+
+        <div class="card plan pro" data-reveal data-delay="1">
+          <div class="plan-head">
+            <h3>Pro {!PRO.available && <span class="badge badge-muted">Coming soon</span>}</h3>
+            <p class="price">{PRO.available ? `From $${PRO.minPrice}` : 'Soon'}</p>
+            <p class="muted">For people who automate their pipeline with AI agents.</p>
+          </div>
+          <ul class="ticks">
+            <li><Icon name="check" size={18} />Everything in Free</li>
+            <li>
+              <Icon name="terminal" size={18} />
+              <span><strong>Agent CLI</strong>: let Claude Code, Codex CLI and other local agents drive the canvas</span>
+            </li>
+            <li><Icon name="check" size={18} />Queue generations and run canvas and editor actions from the terminal</li>
+            <li><Icon name="check" size={18} />Scoped, revocable access you switch on per app</li>
+            <li><Icon name="check" size={18} />One-time payment, lifetime updates</li>
+          </ul>
+          {
+            PRO.available ? (
+              <a class="btn btn-primary" href={url('/support/')}>Get Pro</a>
+            ) : (
+              <a class="btn btn-ghost" href={ISSUES.feedback}>Tell us you want Pro</a>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section band">
+    <div class="container faq">
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2>Questions</h2>
+        <p class="muted">Something else? <a href={ISSUES.feedback}>Ask us on GitHub</a>.</p>
+      </div>
+      <div class="faq-list">
+        {
+          faqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p class="muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="section final dots">
+    <div class="container center" data-reveal>
+      <img src={url('/images/app-icon.webp')} alt="" width="72" height="72" class="final-icon" />
+      <h2>Make your next asset pack in Asset House</h2>
+      <p class="lead">Free download. No account. Your files stay yours.</p>
+      <div class="cta center">
+        <a class="btn btn-primary" href={url('/download/')}>Download for free <Icon name="arrow" size={18} /></a>
+        <a class="btn btn-ghost" href={ISSUES.feature}>Request a feature</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Use case tabs
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.uc-tabs [role="tab"]'));
+  const select = (tab: HTMLButtonElement, focus = false) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !on;
+    }
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+    });
+  });
+</script>
+
+<style>
+  .hero {
+    padding: 72px 0 64px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .hero h1 {
+    margin-top: 18px;
+    font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .why {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-raised);
+  }
+  .usps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .usp {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .usp:hover {
+    text-decoration: none;
+    color: var(--text);
+  }
+  .usp:first-child,
+  .usps li:first-child .usp {
+    border-color: rgba(166, 217, 184, 0.45);
+  }
+  .usp-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .usp-n {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text-faint);
+  }
+  .usp .muted {
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 1060px) {
+    .usps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .usps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .usp-num {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+  }
+  .props {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 22px;
+    display: grid;
+    gap: 6px;
+  }
+  .props li {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  .props li :global(svg) {
+    color: var(--accent);
+    flex: none;
+    margin-top: 3px;
+  }
+  .props strong {
+    color: var(--text);
+  }
+
+  .savings {
+    border-bottom: 1px solid var(--border);
+  }
+  .vs {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .vs-card {
+    padding: 28px;
+  }
+  .vs-card.good {
+    border-color: rgba(166, 217, 184, 0.45);
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(166, 217, 184, 0.1), transparent 60%),
+      var(--bg-raised);
+  }
+  .vs-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+  .good .vs-label {
+    color: var(--accent);
+  }
+  .vs-card ol {
+    list-style: none;
+    margin: 18px 0;
+    padding: 0;
+  }
+  .vs-card li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .dot.ai {
+    background: #e9c46a;
+  }
+  .dot.free {
+    background: var(--accent);
+  }
+  .vs-total {
+    margin: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 1.15rem;
+  }
+  .vs-total strong {
+    color: #e9c46a;
+  }
+  .good .vs-total strong {
+    color: var(--accent);
+  }
+  .free-tools {
+    max-width: 920px;
+    margin: 36px auto 0;
+    text-align: center;
+  }
+  .free-head {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .free-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0 4px;
+  }
+  .free-list span {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--bg-raised);
+  }
+
+  .hl {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .new-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px 5px 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(166, 217, 184, 0.35);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+  .new-pill:hover {
+    color: var(--text);
+    text-decoration: none;
+    border-color: var(--accent);
+  }
+  .new {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+    font-size: 0.72rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .hero-visual {
+    padding-left: 28px;
+  }
+  @media (max-width: 960px) {
+    .hero-visual {
+      padding-left: 0;
+    }
+  }
+  .chip {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+  }
+  .chip.on {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: rgba(166, 217, 184, 0.3);
+  }
+  .chip.soon {
+    color: var(--text-muted);
+    border-style: dashed;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 28px 0 14px;
+  }
+  .cta.center {
+    justify-content: center;
+  }
+  .hero-note {
+    font-size: 0.85rem;
+    margin-left: 6px;
+  }
+  @media (max-width: 960px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .band {
+    background: var(--bg-raised);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Text + media rows */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 56px;
+    align-items: center;
+    margin-bottom: 80px;
+  }
+  .split:last-of-type {
+    margin-bottom: 0;
+  }
+  .split.reverse > :first-child {
+    order: 2;
+  }
+  .split-copy h3 {
+    font-size: 1.5rem;
+    margin-top: 10px;
+  }
+  .split-copy p {
+    font-size: 1.02rem;
+  }
+  .step-tag {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  @media (max-width: 860px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+    .split.reverse > :first-child {
+      order: 0;
+    }
+  }
+
+  .ticks {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+  .ticks li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    color: var(--text-muted);
+  }
+  .ticks li :global(svg) {
+    flex: none;
+    color: var(--accent);
+    margin-top: 3px;
+  }
+  .ticks.small li {
+    font-size: 0.92rem;
+    margin-bottom: 6px;
+  }
+
+  /* Use case tabs */
+  .uc-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 auto 40px;
+    padding: 5px;
+    width: fit-content;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .uc-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 18px;
+    cursor: pointer;
+  }
+  .uc-tabs button[aria-selected='true'] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .uc-tabs button[aria-selected='true'] :global(svg) {
+    color: var(--accent);
+  }
+  .uc-panel.split {
+    margin-bottom: 0;
+  }
+  .more h3 {
+    margin: 14px 0 0;
+    font-size: 1rem;
+  }
+  .more-note {
+    margin-top: 28px;
+  }
+
+  .icon-tile {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    flex: none;
+  }
+  .mode h3 {
+    margin-top: 16px;
+  }
+  .stat {
+    margin-top: 14px;
+    color: var(--text-muted);
+  }
+  .stat strong {
+    color: var(--accent);
+    font-size: 1.15rem;
+  }
+  .mode {
+    padding: 26px;
+  }
+  .mode-head {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .mode-head h3 {
+    margin: 2px 0 4px;
+  }
+  .mode-head p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+  .mgroup {
+    margin-top: 14px;
+  }
+  .mprov {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+  .mchips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mchips span {
+    font-size: 0.86rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .api-card {
+    margin-top: 20px;
+  }
+  .api-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 24px;
+  }
+  @media (max-width: 960px) {
+    .api-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .api-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .video-soon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    font-size: 0.9rem;
+  }
+  .agents {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: -12px auto 28px;
+    max-width: 860px;
+  }
+  .agents .muted {
+    font-size: 0.88rem;
+    margin-right: 4px;
+  }
+  .agent-chip {
+    font-size: 0.86rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-raised);
+  }
+  .wide-media {
+    margin-top: 40px;
+  }
+  .fine-print {
+    font-size: 0.85rem;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .tools-head {
+    margin: 72px 0 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .tool {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+  }
+  .tool span {
+    font-size: 0.9rem;
+  }
+
+  /* Agent CLI */
+  .agent {
+    background:
+      radial-gradient(70% 50% at 50% 0%, rgba(166, 217, 184, 0.09), transparent 70%),
+      var(--bg);
+  }
+  .agent .section-head h2 {
+    margin-top: 14px;
+  }
+  .prompt-demo {
+    max-width: 780px;
+    margin: 0 auto 32px;
+    padding: 18px 22px;
+    border: 1px solid rgba(166, 217, 184, 0.35);
+    border-radius: 12px;
+    background: var(--bg-raised);
+    font-family: var(--mono);
+    font-size: 0.95rem;
+  }
+  .prompt-demo p {
+    margin: 6px 0 0;
+    color: var(--text);
+  }
+  .prompt-label {
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .agent-points {
+    margin-top: 32px;
+  }
+  .agent-points p {
+    margin: 0;
+  }
+
+  .soon-wrap {
+    border-top: 1px solid var(--border);
+  }
+  .soon-card {
+    display: flex;
+    gap: 18px;
+    border-style: dashed;
+  }
+  .soon-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .soon-card p {
+    margin-bottom: 8px;
+  }
+
+  /* Plans */
+  .plans {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .plan {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+  }
+  .plan .ticks {
+    margin: 24px 0 28px;
+    flex: 1;
+  }
+  .plan .off,
+  .plan .off :global(svg) {
+    color: var(--text-faint);
+  }
+  .plan-head h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+  }
+  .price {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 4px 0 2px;
+    letter-spacing: -0.02em;
+  }
+  .plan-head p.muted {
+    margin: 0;
+  }
+  .pro {
+    border-color: rgba(166, 217, 184, 0.4);
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(166, 217, 184, 0.1), transparent 60%),
+      var(--bg-raised);
+  }
+  .pro li strong {
+    color: var(--text);
+  }
+
+  /* FAQ */
+  .faq {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 48px;
+  }
+  .faq-list details {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+  }
+  .faq-list summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .faq-list summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-list summary::after {
+    content: '+';
+    color: var(--accent);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  .faq-list details[open] summary::after {
+    content: '–';
+  }
+  .faq-list p {
+    margin: 12px 0 0;
+  }
+  @media (max-width: 760px) {
+    .faq {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .final {
+    border-top: 1px solid var(--border);
+  }
+  .center {
+    text-align: center;
+  }
+  .final .lead {
+    margin: 0 auto;
+  }
+  .final-icon {
+    margin: 0 auto 24px;
+    border-radius: 16px;
+  }
+</style>

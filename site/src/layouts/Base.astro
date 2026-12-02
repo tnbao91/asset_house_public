@@ -1,0 +1,271 @@
+---
+import '../styles/global.css';
+import { SITE, ISSUES, url } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
+const path = Astro.url.pathname;
+const nav = [
+  { href: url('/#why'), label: 'Features' },
+  { href: url('/#pro'), label: 'Pro' },
+  { href: url('/download/'), label: 'Download', match: 'download' },
+  { href: url('/changelog/'), label: 'Changelog', match: 'changelog' },
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href={url('/favicon.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(url('/images/canvas-lineage.webp'), Astro.site)} />
+    <meta name="theme-color" content="#101312" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container bar">
+        <a class="brand" href={url('/')}>
+          <img src={url('/images/app-icon.webp')} alt="" width="30" height="30" />
+          <span>{SITE.name}</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={item.match && path.includes(item.match) ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <a class="btn btn-primary btn-sm" href={url('/download/')}>Download</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container cols">
+        <div class="about">
+          <a class="brand" href={url('/')}>
+            <img src={url('/images/app-icon.webp')} alt="" width="26" height="26" />
+            <span>{SITE.name}</span>
+          </a>
+          <p class="muted">The AI asset studio for 2D assets, with 3D and video coming soon. Your projects stay on your machine.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href={url('/#why')}>Features</a></li>
+            <li><a href={url('/download/')}>Download</a></li>
+            <li><a href={url('/changelog/')}>Changelog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Help</h4>
+          <ul>
+            <li><a href={url('/download/#install')}>Installation guide</a></li>
+            <li><a href={ISSUES.bug}>Report a bug</a></li>
+            <li><a href={ISSUES.feature}>Request a feature</a></li>
+            <li><a href={ISSUES.feedback}>Send feedback</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <ul>
+            <li><a href={url('/privacy/')}>Privacy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container fine">
+        <span>© {new Date().getFullYear()} {SITE.name}</span>
+      </div>
+    </footer>
+    <script>
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // Fade sections in as they scroll into view.
+      const reveal = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              reveal.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => reveal.observe(el));
+
+      // Demo clips play only while visible; with reduced motion they get controls instead.
+      const clips = document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]');
+      if (reduce.matches) {
+        clips.forEach((v) => (v.controls = true));
+      } else {
+        const player = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              const v = e.target as HTMLVideoElement;
+              if (e.isIntersecting) v.play().catch(() => (v.controls = true));
+              else v.pause();
+            }
+          },
+          { threshold: 0.35 },
+        );
+        clips.forEach((v) => player.observe(v));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -9999px;
+  }
+  .skip:focus {
+    left: 16px;
+    top: 12px;
+    z-index: 100;
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(16, 19, 18, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand img {
+    border-radius: 7px;
+  }
+  nav {
+    margin-left: auto;
+  }
+  nav ul {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--text);
+    background: var(--surface);
+    text-decoration: none;
+  }
+  @media (max-width: 720px) {
+    nav {
+      display: none;
+    }
+    .bar > .btn {
+      margin-left: auto;
+    }
+  }
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-raised);
+    padding: 56px 0 28px;
+    margin-top: 0;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 32px;
+  }
+  .about p {
+    margin-top: 12px;
+    max-width: 320px;
+    font-size: 0.92rem;
+  }
+  .site-footer h4 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin-bottom: 12px;
+  }
+  .site-footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-footer li {
+    margin-bottom: 8px;
+  }
+  .site-footer li a {
+    color: var(--text-muted);
+    font-size: 0.93rem;
+  }
+  .site-footer li a:hover {
+    color: var(--text);
+  }
+  .fine {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--text-faint);
+  }
+  @media (max-width: 720px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,171 @@
+---
+/**
+ * Before/after slider. Put <name>-before.webp and <name>-after.webp in site/public/media/.
+ * The "after" image may be transparent; it is shown over a checkerboard.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { url } from '../config';
+
+interface Props {
+  name: string;
+  label: string;
+  hint?: string;
+  aspect?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+}
+
+const { name, label, hint, aspect = '4 / 3', beforeLabel = 'Original', afterLabel = 'Cutout' } = Astro.props;
+const dir = path.join(process.cwd(), 'public', 'media');
+const ready = ['before', 'after'].every((s) => fs.existsSync(path.join(dir, `${name}-${s}.webp`)));
+---
+
+<figure class="compare" style={`aspect-ratio: ${aspect}`} data-compare>
+  {
+    ready ? (
+      <>
+        <img class="after" src={url(`/media/${name}-after.webp`)} alt={`${label}: ${afterLabel}`} loading="lazy" />
+        <div class="before-clip">
+          <img src={url(`/media/${name}-before.webp`)} alt={`${label}: ${beforeLabel}`} loading="lazy" />
+        </div>
+        <span class="tag tag-l">{beforeLabel}</span>
+        <span class="tag tag-r">{afterLabel}</span>
+        <div class="handle" aria-hidden="true" />
+        <input type="range" min="0" max="100" value="50" aria-label={`Compare ${beforeLabel.toLowerCase()} and ${afterLabel.toLowerCase()}`} />
+      </>
+    ) : (
+      <div class="placeholder dots">
+        <span class="ph-tag">Before / after: {name}</span>
+        <strong>{label}</strong>
+        {hint && <span class="ph-hint">{hint}</span>}
+      </div>
+    )
+  }
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((el) => {
+    const input = el.querySelector('input');
+    if (!input) return;
+    const set = () => el.style.setProperty('--pos', `${input.value}%`);
+    input.addEventListener('input', set);
+    set();
+  });
+</script>
+
+<style>
+  .compare {
+    --pos: 50%;
+    position: relative;
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background-color: #2a2f2e;
+    background-image:
+      linear-gradient(45deg, #353b3a 25%, transparent 25%),
+      linear-gradient(-45deg, #353b3a 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #353b3a 75%),
+      linear-gradient(-45deg, transparent 75%, #353b3a 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  }
+  .compare img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .before-clip {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+    background: #141716;
+  }
+  .handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 2px;
+    background: var(--accent);
+    transform: translateX(-1px);
+    pointer-events: none;
+  }
+  .handle::after {
+    content: '⇆';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+  }
+  input[type='range'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+    margin: 0;
+  }
+  input[type='range']:focus-visible + .handle,
+  .compare:focus-within .handle {
+    box-shadow: 0 0 0 3px rgba(166, 217, 184, 0.35);
+  }
+  .tag {
+    position: absolute;
+    top: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(16, 19, 18, 0.8);
+    color: var(--text);
+    pointer-events: none;
+  }
+  .tag-l {
+    left: 12px;
+  }
+  .tag-r {
+    right: 12px;
+  }
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted);
+    background-color: var(--bg);
+    border-radius: 14px;
+  }
+  .ph-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .placeholder strong {
+    color: var(--text);
+  }
+  .ph-hint {
+    font-size: 0.85rem;
+    max-width: 420px;
+  }
+</style>

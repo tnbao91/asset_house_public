@@ -1,0 +1,336 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { ISSUES, url } from '../config';
+import { PLATFORMS, RELEASE } from '../release';
+
+const fileName = (id: string, format: string) =>
+  RELEASE.version ? `asset-house-v${RELEASE.version}-${id}${format}` : `asset-house-<version>-${id}${format}`;
+---
+
+<Base title="Download" description="Download Asset House for macOS, Windows and Linux, and learn how to install it.">
+  <section class="page-head dots">
+    <div class="container">
+      <span class="eyebrow">Download</span>
+      <h1>Download Asset House</h1>
+      <p class="lead">
+        Free for macOS, Windows and Linux.
+        {RELEASE.released ? ` Version ${RELEASE.version}${RELEASE.date ? `, released ${RELEASE.date}` : ''}.` : ' The first public release is coming soon.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="grid grid-3 platforms">
+      {
+        PLATFORMS.map((p) => {
+          const href = RELEASE.downloadUrl(p.id);
+          return (
+            <article class="card platform" data-os={p.os}>
+              <span class="recommended badge">Your system</span>
+              <span class="os-icon">
+                <Icon name={p.os === 'mac' ? 'apple' : p.os} size={34} />
+              </span>
+              <h2>{p.name}</h2>
+              <p class="muted">{p.detail}</p>
+              <p class="file">
+                <code>{fileName(p.id, p.format)}</code>
+              </p>
+              {href ? (
+                <a class="btn btn-primary" href={href}>
+                  Download {p.format}
+                </a>
+              ) : (
+                <a class="btn" aria-disabled="true">
+                  Coming soon
+                </a>
+              )}
+            </article>
+          );
+        })
+      }
+    </div>
+    <p class="meta muted">
+      {
+        RELEASE.checksumsUrl ? (
+          <>
+            <a href={RELEASE.checksumsUrl}>SHA-256 checksums</a> ·{' '}
+          </>
+        ) : null
+      }
+      <a href={RELEASE.releasesUrl}>All releases</a> · <a href={url('/changelog/')}>Changelog</a>
+    </p>
+
+    <div class="callout notice">
+      <strong>Expect a security prompt the first time you open Asset House.</strong> The installers are not yet signed with
+      paid Apple and Microsoft developer certificates, so macOS and Windows ask you to confirm. The steps below show
+      how. Only download Asset House from this page or the project’s GitHub Releases, and check the SHA-256
+      checksum if you want to be sure the file is intact.
+    </div>
+  </section>
+
+  <section id="install" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Installation guide</span>
+        <h2>Install and open the app</h2>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Operating system">
+        <button role="tab" id="tab-mac" aria-controls="panel-mac" aria-selected="true" data-tab="mac">macOS</button>
+        <button role="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="false" data-tab="windows" tabindex="-1">Windows</button>
+        <button role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" data-tab="linux" tabindex="-1">Linux</button>
+      </div>
+
+      <div class="panel prose" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac">
+        <ol class="howto">
+          <li>Open the downloaded <code>.dmg</code> and drag <strong>Asset House</strong> into <strong>Applications</strong>.</li>
+          <li>Open Asset House from Applications. macOS says it <strong>could not verify</strong> the app. Click <strong>Done</strong>.</li>
+          <li>Open <strong>System Settings → Privacy &amp; Security</strong> and scroll down to <strong>Security</strong>.</li>
+          <li>Next to the message about Asset House, click <strong>Open Anyway</strong>, then confirm with your password or Touch ID.</li>
+          <li>Click <strong>Open</strong> in the last dialog. macOS remembers your choice, so you only do this once per version.</li>
+        </ol>
+        <details class="advanced">
+          <summary>Still blocked? Use Terminal</summary>
+          <p>If macOS keeps refusing to open the app, remove the download quarantine flag, then open the app again:</p>
+          <pre><code>xattr -dr com.apple.quarantine "/Applications/Asset House.app"</code></pre>
+        </details>
+        <p class="req"><strong>Requirements:</strong> a Mac with Apple Silicon (M1 or later). Local FLUX generation needs at least 16 GB of memory.</p>
+      </div>
+
+      <div class="panel prose" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" hidden>
+        <ol class="howto">
+          <li>If your browser says the file is not commonly downloaded, choose <strong>Keep</strong>.</li>
+          <li>Run the <code>.exe</code> installer. Windows SmartScreen shows <strong>Windows protected your PC</strong>.</li>
+          <li>Click <strong>More info</strong>, check that the file name is the Asset House installer, then click <strong>Run anyway</strong>.</li>
+          <li>Follow the installer. You can choose the install folder.</li>
+          <li>Start Asset House from the Start menu.</li>
+        </ol>
+        <p class="req"><strong>Requirements:</strong> 64-bit Windows (x64).</p>
+      </div>
+
+      <div class="panel prose" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
+        <ol class="howto">
+          <li>Open a terminal in the folder where you downloaded the <code>.deb</code> file.</li>
+          <li>Install it with APT, which also installs any missing dependencies:
+            <pre><code>sudo apt install ./asset-house-*-linux-x64.deb</code></pre>
+          </li>
+          <li>Start Asset House from your application menu.</li>
+        </ol>
+        <p class="req"><strong>Requirements:</strong> a 64-bit Debian-based distribution such as Ubuntu or Debian.</p>
+      </div>
+
+      <div class="grid grid-2 after">
+        <div class="card">
+          <h3>Verify the download (optional)</h3>
+          <p class="muted">Compare the output with the value for your file in <code>SHA256SUMS.txt</code> from the release.</p>
+          <dl class="cmds">
+            <dt>macOS</dt>
+            <dd><code>shasum -a 256 asset-house-*.dmg</code></dd>
+            <dt>Windows (PowerShell)</dt>
+            <dd><code>Get-FileHash .\asset-house-*.exe -Algorithm SHA256</code></dd>
+            <dt>Linux</dt>
+            <dd><code>sha256sum asset-house-*.deb</code></dd>
+          </dl>
+        </div>
+        <div class="card">
+          <h3>After installing</h3>
+          <p class="muted">
+            Drop an image onto the canvas to start. To generate, open <strong>Settings</strong> (gear icon, top right) and
+            sign in to a supported CLI, add your own API key, or download a local model.
+          </p>
+          <p class="muted">Something not working?</p>
+          <a class="btn btn-ghost btn-sm" href={ISSUES.bug}><Icon name="bug" size={18} /> Report a problem</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Highlight the visitor's platform and open its install tab.
+  const ua = navigator.userAgent.toLowerCase();
+  const os = ua.includes('mac') ? 'mac' : ua.includes('win') ? 'windows' : ua.includes('linux') && !ua.includes('android') ? 'linux' : null;
+
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const select = (name: string, focus = false) => {
+    for (const tab of tabs) {
+      const on = tab.dataset.tab === name;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(tab.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !on;
+      if (on && focus) tab.focus();
+    }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab.dataset.tab!));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      select(next.dataset.tab!, true);
+    });
+  });
+
+  if (os) {
+    document.querySelector(`.platform[data-os="${os}"]`)?.classList.add('is-recommended');
+    select(os);
+  }
+</script>
+
+<style>
+  .platforms {
+    margin-top: 8px;
+  }
+  .platform {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px;
+  }
+  .platform h2 {
+    font-size: 1.4rem;
+    margin: 14px 0 2px;
+  }
+  .platform .muted {
+    margin: 0;
+  }
+  .os-icon {
+    color: var(--text);
+  }
+  .file {
+    margin: 16px 0 20px;
+    font-size: 0.85rem;
+    color: var(--text-faint);
+    word-break: break-all;
+  }
+  .platform .btn {
+    margin-top: auto;
+    width: 100%;
+  }
+  .recommended {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: none;
+  }
+  .platform.is-recommended {
+    border-color: rgba(166, 217, 184, 0.5);
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(166, 217, 184, 0.1), transparent 60%),
+      var(--bg-raised);
+  }
+  .platform.is-recommended .recommended {
+    display: inline-flex;
+  }
+  .meta {
+    margin: 18px 0 28px;
+    font-size: 0.92rem;
+  }
+  .notice {
+    max-width: 860px;
+  }
+
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 28px;
+  }
+  .tabs button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    padding: 8px 18px;
+    cursor: pointer;
+  }
+  .tabs button[aria-selected='true'] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .howto {
+    counter-reset: step;
+    list-style: none;
+    padding: 0 !important;
+  }
+  .howto > li {
+    counter-increment: step;
+    position: relative;
+    padding: 2px 0 14px 46px;
+    margin: 0;
+  }
+  .howto > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(166, 217, 184, 0.3);
+  }
+  pre {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  pre code {
+    color: var(--text);
+  }
+  .advanced {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin: 8px 0 20px;
+  }
+  .advanced summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .advanced p {
+    margin-top: 10px;
+  }
+  .req {
+    font-size: 0.93rem;
+  }
+  .after {
+    margin-top: 48px;
+  }
+  .cmds {
+    margin: 0;
+  }
+  .cmds dt {
+    font-size: 0.8rem;
+    color: var(--text-faint);
+    margin-top: 12px;
+  }
+  .cmds dd {
+    margin: 4px 0 0;
+  }
+  .cmds code {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+</style>
