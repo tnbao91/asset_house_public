@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Feedback is public. Leave out API keys, license keys, payment details, personal data, private media and security reports.
-        Use [Support and contact](https://tnbao91.github.io/asset_house_public/support/) for sensitive issues.
+        Use [Support and contact](https://assethouse.cloud/support/) for sensitive issues.
   - type: textarea
     id: feedback
     attributes:
