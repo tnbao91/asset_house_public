@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Feedback is public. Leave out API keys, license keys, payment details, personal data, private media and security reports.
+        Feedback is public. Leave out API keys, personal data, private media and security reports.
         Use [Support and contact](https://assethouse.cloud/support/) for sensitive issues.
   - type: textarea
     id: feedback

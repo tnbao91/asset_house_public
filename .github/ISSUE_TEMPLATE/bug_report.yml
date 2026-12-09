@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! Issues are **public**: do not include API keys, license keys, personal data or private images.
+        Thanks for reporting! Issues are **public**: do not include API keys, personal data or private images.
   - type: input
     id: version
     attributes:

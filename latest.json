@@ -1,7 +1,22 @@
 {
-  "version": null,
-  "date": null,
-  "notes_url": null,
+  "version": "1.0.0",
+  "channel": "stable",
+  "date": "2026-12-10",
+  "notes_url": "https://assethouse.cloud/changelog/#v1.0.0",
   "min_supported": null,
-  "downloads": {}
+  "downloads": {
+    "macos-arm64": {
+      "url": "https://github.com/tnbao91/asset_house_public/releases/download/v1.0.0/asset-house-v1.0.0-macos-arm64.dmg",
+      "sha256": "3e1c3dd24a0a4ec45a540a086052d8b0d81e978cd75bad77f0d55e7592352ecd"
+    },
+    "windows-x64": {
+      "url": "https://github.com/tnbao91/asset_house_public/releases/download/v1.0.0/asset-house-v1.0.0-windows-x64.exe",
+      "sha256": "5a7b2411e7410bbb826389b95f8975fd9557a9fdcc594c11bb60a7aff859a38f"
+    },
+    "linux-x64": {
+      "url": "https://github.com/tnbao91/asset_house_public/releases/download/v1.0.0/asset-house-v1.0.0-linux-x64.deb",
+      "sha256": "22d134db599b4efa40152196b6b145502d1d31fffb2a3c7bd3a7736c285cde68"
+    }
+  },
+  "notes_text": "- **Agent CLI is free.** It runs with the app and requires no Asset House license. Settings includes a starter instruction for connecting a local agent.\n- **Canvas and image editing.** Improved selection, Flow Down, and source links for grouped splits. Image previews and editor updates do less repeated processing.\n- **Generation.** Updated image and video models and options. Selecting a generated video restores its saved settings when the model is available. Failed video nodes can be retried or dismissed, and retry can resume an existing provider task.\n- **Backups.** Restore accepts workspace archives compressed with Finder.\n- **Optional donations.** Use Donate on the canvas or dismiss the reminder with Next time.\n- **Upgrade from Alpha 1.** Back up your workspace before replacing the installed app. The installer and checksum for your platform are on the Downloads page."
 }
