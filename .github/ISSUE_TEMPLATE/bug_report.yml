@@ -49,7 +49,7 @@ body:
     id: model
     attributes:
       label: Model or tool involved (if any)
-      placeholder: e.g. GPT Image 2 (CLI), Remove Background, Edit Image
+      placeholder: e.g. GPT Image (CLI), Remove Background, Edit Image
   - type: textarea
     id: logs
     attributes:

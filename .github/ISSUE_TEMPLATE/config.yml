@@ -3,3 +3,9 @@ contact_links:
   - name: Installation guide
     url: https://assethouse.cloud/download/#install
     about: Help opening the app the first time on macOS, Windows or Linux.
+  - name: Support and contact
+    url: https://assethouse.cloud/support/
+    about: Get help or reach out privately.
+  - name: Changelog
+    url: https://assethouse.cloud/changelog/
+    about: See what changed in recent Asset House releases.
