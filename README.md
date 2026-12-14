@@ -29,7 +29,7 @@
 - **Local image tools.** Remove backgrounds, refine edges, split sprite sheets by object or grid, edit on the canvas, crop, trim transparency, resize, AI upscale, convert to pixel art, and compress images—all locally on your computer.
 - **Agent CLI.** Drive projects, generation, local tools, and the live canvas editor from your terminal or coding agent. Included free with the app.
 - **Workspace backup & restore.** Export full backups or visible-assets-only ZIP archives for a workspace, project, or canvas, and restore them cleanly on any machine.
-- **Free & local-first.** Your projects and assets stay on your machine, with no Asset House account or subscription required.
+- **Free & local-first.** Projects are saved locally. Connected services can receive prompts and references. No Asset House account or subscription is required.
 
 ## Download
 
@@ -37,6 +37,12 @@ Get the latest stable installers and SHA-256 checksums for macOS, Windows, and L
 
 - **[assethouse.cloud/download](https://assethouse.cloud/download/)** — installers, checksums, and platform installation guides
 - **[GitHub Releases](https://github.com/tnbao91/asset_house_public/releases)** — all release downloads and archives
+
+## License and privacy
+
+Asset House is proprietary software, free for personal and commercial use and provided as is, without warranties. The developer reserves the rights to the original app and website materials. Separate licenses apply to third-party components.
+
+[License](https://assethouse.cloud/license/) · [Privacy Policy](https://assethouse.cloud/privacy/) · [Third-Party Notices](https://assethouse.cloud/third-party/)
 
 ## Feedback & Support
 
